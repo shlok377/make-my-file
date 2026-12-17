@@ -74,7 +74,12 @@ def load_css(css_path: Path | None) -> str:
 def build_tokens(manifest: dict[str, Any], personal: dict[str, Any]) -> dict[str, str]:
     student = personal.get("student", {}) if isinstance(personal.get("student"), dict) else {}
     raw_roll = clean_val(student.get("roll_no", manifest.get("roll_no", "")))
-    raw_enroll = clean_val(student.get("enrollment_no", manifest.get("enrollment_no", "")))
+    raw_enroll = clean_val(
+        student.get(
+            "enrollment_number",
+            manifest.get("enrollment_number", student.get("enrollment_no", manifest.get("enrollment_no", ""))),
+        )
+    )
     primary_id = raw_enroll or raw_roll
 
     academic_year = clean_val(student.get("academic_year", manifest.get("academic_year", "")))
@@ -112,6 +117,7 @@ def build_tokens(manifest: dict[str, Any], personal: dict[str, Any]) -> dict[str
     return {
         "student_name": clean_val(student.get("name", manifest.get("student_name", ""))),
         "roll_no": raw_roll or primary_id,
+        "enrollment_number": raw_enroll or primary_id,
         "enrollment_no": raw_enroll or primary_id,
         "student_id": primary_id,
         "college": college,

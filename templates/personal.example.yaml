@@ -1,7 +1,7 @@
 student:
   name: "Jane Doe"
   roll_no: ""
-  enrollment_no: "990001010001"
+  enrollment_number: "990001010001"
   college: "Sample Institute of Technology"
   department: "Computer Engineering"
   city: "Example City"
@@ -25,4 +25,4 @@ defaults:
   header_right_template: "{header_right_auto}"
   footer_left_template: "{footer_left_auto}"
   footer_right_template: "{footer_right_auto}"
-  export_naming: "{student_id}_{subject_slug}_{practical_id}"
+  export_naming: "{enrollment_number}_{subject_slug}_{practical_id}"

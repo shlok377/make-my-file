@@ -36,5 +36,5 @@ header_left_template: "{header_left_auto}"
 header_right_template: "{header_right_auto}"
 footer_left_template: "{footer_left_auto}"
 footer_right_template: "{footer_right_auto}"
-export_naming: "{student_id}_{subject_slug}_{practical_id}"
+export_naming: "{enrollment_number}_{subject_slug}_{practical_id}"
 ```

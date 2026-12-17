@@ -66,7 +66,7 @@ Full lab-report structure:
     "show_meta_grid": false,
     "accent_color": "#1a365d",
     "header_template": "{subject_code} — {subject_name} | {practical_id}",
-    "footer_template": "{student_id} | {student_name}"
+    "footer_template": "{enrollment_number} | {student_name}"
   }
 }
 ```
@@ -76,7 +76,7 @@ Full lab-report structure:
 - `accent_color`: Hex color for headings and table headers.
 - `code_style`: `plain` (default: unboxed, transparent background, no border), `light` (`#f7fafc` boxed), or `dark` (`#1e293b` boxed).
 - `show_meta_grid`: `false` (default minimal centered underlined title) or `true` (2-column metadata table).
-- `header_template` / `footer_template`: Supports `{student_name}`, `{student_id}` (auto-falls back from `roll_no` to `enrollment_no` when `roll_no` is blank or `NA`), `{roll_no}`, `{enrollment_no}`, `{college}`, `{department}`, `{semester}`, `{batch}`, `{subject_code}`, `{subject_name}`, `{subject_slug}`, `{practical_id}`, `{title}`, `{date}`.
+- `header_template` / `footer_template`: Supports `{student_name}`, `{enrollment_number}` (primary ID, auto-falling back to `roll_no`), `{roll_no}`, `{college}`, `{department}`, `{semester}`, `{batch}`, `{subject_code}`, `{subject_name}`, `{subject_slug}`, `{practical_id}`, `{title}`, `{date}`.
 - `@page` automatically adds `Page X of Y` in `@bottom-right`.
 
 ## HTML Escaping Guarantee

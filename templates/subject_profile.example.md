@@ -18,7 +18,7 @@ layout:
 
 ## Layout & Sections
 - Pattern: `standard` (`Title`, `Problem Statement`, `Code`, `Output`)
-- Export naming: `{student_id}_WEB_{practical_id}`
+- Export naming: `{enrollment_number}_WEB_{practical_id}`
 
 ## Conventions & Grouping
 - Keep HTML/CSS/JS files cleanly separated under `src/`.

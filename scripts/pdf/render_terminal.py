@@ -123,7 +123,7 @@ def main() -> int:
     parser.add_argument("--output", required=True, help="Path to output PNG.")
     parser.add_argument("--theme", choices=["dark", "light"], default="dark")
     parser.add_argument("--title", default="Terminal Output")
-    parser.add_argument("--prompt", default="", help="Optional prompt line, e.g. '~/<student_id> > python3 main.py'")
+    parser.add_argument("--prompt", default="", help="Optional prompt line, e.g. '~/<enrollment_number> > python3 main.py'")
     parser.add_argument("--width", type=int, default=1100)
     parser.add_argument("--font-size", type=int, default=15)
     parser.add_argument("--max-lines", type=int, default=120)
