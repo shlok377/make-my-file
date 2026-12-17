@@ -7,13 +7,28 @@ Two-tier setup: **Tier 1 (Global)** initializes the student's vault and baseline
 Run when `~/.config/make-my-file/pointer.yaml` (and legacy `~/.config/do-my-practical/pointer.yaml`) is missing or unreadable.
 
 ### 1. Gather Baseline Info
-Prefer the harness's interactive question tool (`ask_question` in Antigravity, `AskUserQuestion` in Claude Code, `request_user_input` in Codex CLI) for discrete choices, and gather free-text metadata in one concise prompt:
+Prefer the harness's interactive question tool (`ask_question` in Antigravity, `AskUserQuestion` in Claude Code, `request_user_input` in Codex CLI) for discrete choices, and **ALWAYS** present free-text metadata inside a **single one-click copyable fenced code block** (` ```text `) with explicit Full vs. Short form labels:
 - **Interactive choices** (via `ask_question` / `AskUserQuestion` / `request_user_input` when available):
   - Reference layout: `Use bundled reference_placeholder.pdf (Recommended)` vs `Upload my own sample PDF`
   - Default `pdf_pattern`: `standard (Recommended)` vs `extended`
   - Output terminal card theme: `dark (Recommended)` vs `light`
-- **Student & vault text fields** (one batched message):
-  - Full name, Enrollment/Roll number (never store literal `"NA"`), College, Department, City, Academic Year, Degree/Branch/Division, Semester, Batch, and target `<vault_root>` path (default `~/Documents/PracticalsVault`).
+- **Student & vault text fields** — output this exact fenced block so the student can click Copy once and fill the blanks (`Department` and `Branch` are the same thing: Full goes into `student.department` for the bottom-right footer, Short goes into `student.branch` for the bottom-left footer path; never store literal `"NA"`):
+```text
+Full Name (Full form, e.g. Jane Doe):
+Enrollment Number (Exact ID, e.g. 990001010001):
+Roll Number (Short form, leave blank if none):
+College Name (Short or Full as preferred in footer, e.g. SCET or Sample Institute of Technology):
+Department / Branch — Full (Full form for footer right, e.g. Computer Engineering):
+Department / Branch — Short (Short form for footer path, e.g. CO, CSE, IT):
+City (Full form, e.g. Surat):
+Academic Year (e.g. 2026-27):
+Degree (Short form, e.g. BTECH, BE, BCA):
+Year of Study (Short Roman numeral, e.g. I, II, III, IV):
+Division (Short form, e.g. I, II, A):
+Semester (Number, e.g. 3, 4):
+Batch (Short form, optional, e.g. A1, B2):
+Vault Folder (Full path, default ~/Documents/PracticalsVault): ~/Documents/PracticalsVault
+```
 
 ### 2. Initialize Pointer & Vault
 1. Create `~/.config/make-my-file/pointer.yaml` using `templates/pointer.example.yaml`:
@@ -50,10 +65,17 @@ Generate and present one sample PDF matching `templates/reference_placeholder.pd
 Run lazily when `<vault_root>/learning/subjects/<subject_slug>/` does not exist.
 
 ### 1. Gather Subject Details
-Use the harness's interactive question tool (`ask_question` / `AskUserQuestion` / `request_user_input`) when available for `runtime` (`python`, `c`, `cpp`, `node`, `php`, `java`, `sqlite`, `web`, `logisim`) and `pdf_pattern` (`standard (Recommended)` vs `extended`), and ask concisely for:
-- `subject_code`, `subject_name`, `subject_abbr` (e.g., `WT`, `DSA`, `COA`), `faculty` (optional)
-- `portal_url` (Google Classroom / LMS URL, if applicable)
-- Optional `circuit_tool: logisim` for hybrid subjects, or grouping rules (whether sub-tasks combine into one PDF).
+Use the harness's interactive question tool (`ask_question` / `AskUserQuestion` / `request_user_input`) when available for `runtime` (`python`, `c`, `cpp`, `node`, `php`, `java`, `sqlite`, `web`, `logisim`), optional `circuit_tool: logisim` (for hybrid subjects), and `pdf_pattern` (`standard (Recommended)` vs `extended`).
+
+**ALWAYS** present the remaining subject fields inside a **single one-click copyable fenced code block** (` ```text `) specifying Full vs. Short forms:
+```text
+Subject Name (Full form, e.g. Data Structures & Algorithms):
+Subject Abbr (Short form for footer path, e.g. DSA, WT, COA):
+Subject Code (Exact code, e.g. CS301):
+Faculty Name (Full form, optional):
+Portal / Classroom URL (Full URL, optional):
+Combine grouped sub-practicals into one PDF? (yes / ask): ask
+```
 
 ### 2. Initialize Subject Memory
 Create `<vault_root>/learning/subjects/<subject_slug>/`:
