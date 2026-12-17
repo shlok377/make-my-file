@@ -1,52 +1,48 @@
 # MMF: Make My File
 
-A portable, student-agnostic AI agent skill (`make-my-file`) that completes college lab practicals inside isolated Docker containers, captures verified visual/terminal outputs, compiles clean institutional PDFs, and packages submission-ready `.zip` archives.
-
-Works with **Antigravity** (including Remote Control), **Claude Code**, and **Codex**.
-
-## Prerequisites
-
-- **Docker** (`docker` CLI running locally)
-- **Zero host language or PDF dependencies** — compilers, runtimes, Xvfb/Chromium, and WeasyPrint all run inside ephemeral `docker run --rm` containers.
-
-## Quick Start (Copy-Paste Agent Prompt)
-
-Install the skill and start Tier 1 Global Onboarding in one message:
-
-> Install the `make-my-file` skill from `https://github.com/shlok377/make-my-file.git` (or clone it and run `./install.sh`), then immediately run Tier 1 Global Onboarding from `references/onboarding.md` to configure my vault, `personal.yaml`, and 1-sample PDF calibration.
-
-## Manual Installation
-
-```bash
-git clone https://github.com/shlok377/make-my-file.git
-cd make-my-file
-./install.sh
+```text
+Install this skill from https://github.com/shlok377/make-my-file.git and start onboarding.
 ```
 
-`./install.sh` symlinks the skill into `~/.agents/skills/make-my-file` (Antigravity & Codex) and `~/.claude/skills/make-my-file` (Claude Code). You can also target specific runtimes:
+---
 
-```bash
-./install.sh --antigravity   # ~/.agents/skills/make-my-file
-./install.sh --codex         # ~/.agents/skills/make-my-file
-./install.sh --claude        # ~/.claude/skills/make-my-file
-./install.sh --all           # default: both ~/.agents/skills and ~/.claude/skills
-```
+## Agent Instructions
 
-Build the PDF Docker image once:
+Everything below is for the AI agent executing installation and setup.
 
-```bash
-docker build -t make-my-file-pdf:latest ./scripts/pdf
-```
+### 1. Check Prerequisites
 
-## Architecture Summary
+- **Docker (Required):** Verify both the CLI and running daemon before installing:
+  ```bash
+  docker --version && docker info >/dev/null
+  ```
+- **Zero other host dependencies:** Language compilers, runtimes, Xvfb/Chromium, and WeasyPrint run exclusively inside `docker run --rm` containers.
+- **If Docker is missing or stopped:** Stop setup, give the user the official download link for their OS, and resume after Docker is running:
+  - **Windows:** https://docs.docker.com/desktop/install/windows-install/
+  - **Mac:** https://docs.docker.com/desktop/install/mac-install/
+  - **Linux:** https://docs.docker.com/desktop/install/linux-install/
+  - **All platforms:** https://docs.docker.com/get-docker/
 
-- **Vault-Locked Workspace (`~/.config/make-my-file/pointer.yaml`)**: Points to your `<vault_root>` holding `personal.yaml`, `index.md`, cross-subject `learning/global.md`, per-subject `profile.md` / `learnings.md` / `ledger.md`, ephemeral `work/`, and final `exports/`.
-- **Precedence**: `Subject Profile & Learnings > Personal Preferences > Universal Preferences` (synced from `universal_preferences.md` with offline fallback).
-- **3 Output Surfaces + Logisim (`logisim.app`)**: Routes each practical to Pure Page/DOM capture, Xvfb + Chromium window capture (`scripts/capture/Dockerfile`), Terminal card PNGs (`scripts/pdf/render_terminal.py`), or `logisim.app` digital circuit simulation & `.circ` archiving (`references/logisim.md`).
-- **WeasyPrint PDF & Deterministic Audit**: `scripts/pdf/render_pdf.py` HTML-escapes all source files and renders reports strictly matching `templates/reference_placeholder.pdf` by default (or the student's 1-sample PDF); `scripts/pdf/audit_pdf.py` verifies text, images, and escaping before an independent review pass.
-- **Approval-Gated Export & Purge**: `scripts/package_export.py` bundles only the approved PDF and clean `src/` (stripping `node_modules`, `__pycache__`, `.o`, `.class`, `a.out`, etc.), verifies zip integrity, and purges `work/<subject>/<P_ID>/`.
+### 2. Install Skill & Build Container
 
-## Contributing & License
+1. Clone the repository into a persistent local directory (or use the existing clone) and run `./install.sh`:
+   ```bash
+   git clone https://github.com/shlok377/make-my-file.git
+   cd make-my-file
+   ./install.sh
+   ```
+   - `./install.sh` (default `--all`) symlinks the skill to `~/.agents/skills/make-my-file` (Antigravity / Codex) and `~/.claude/skills/make-my-file` (Claude Code).
+   - Optional runtime flags: `--antigravity`, `--codex`, `--claude`, `--all`.
+2. Build the PDF builder image once:
+   ```bash
+   docker build -t make-my-file-pdf:latest ./scripts/pdf
+   ```
 
-- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Direct pushes to `main` are blocked; all changes go through Pull Requests and CI.
-- **License:** [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
+### 3. Immediately Start Onboarding
+
+After installation and `docker build` succeed, do not stop to ask if the user wants to begin—immediately read `SKILL.md` and run **Tier 1: Global Onboarding** in `references/onboarding.md`:
+
+1. Check `~/.config/make-my-file/pointer.yaml` (and legacy `~/.config/do-my-practical/pointer.yaml`).
+2. When missing, gather baseline layout choices via your interactive question tool (`ask_question` / `AskUserQuestion` / `request_user_input` when available) and present the copyable metadata block from `references/onboarding.md`.
+3. Initialize `pointer.yaml`, `<vault_root>/personal.yaml`, `<vault_root>/index.md`, and `<vault_root>/learning/global.md`.
+4. Run the **1-Sample PDF Calibration** step and confirm layout sign-off with the user.
