@@ -51,7 +51,7 @@ Run lazily when `<vault_root>/learning/subjects/<subject_slug>/` does not exist.
 Ask in one message for:
 - `subject_code`, `subject_name`, `faculty` (optional)
 - `portal_url` (Google Classroom / LMS URL, if applicable)
-- Primary `runtime` (`python`, `c`, `cpp`, `node`, `php`, `java`, `sqlite`, `web`)
+- Primary `runtime` (`python`, `c`, `cpp`, `node`, `php`, `java`, `sqlite`, `web`, `logisim`) and optional `circuit_tool: logisim` for hybrid subjects
 - Any layout overrides (`standard` vs `extended`, custom sections like Aim/Theory/Truth Table/Conclusion) or grouping rules (e.g., whether sub-tasks combine into one PDF).
 
 ### 2. Initialize Subject Memory

@@ -18,10 +18,12 @@ Full lab-report structure:
 3. **Problem Statement :** (`problem_statement`)
 4. **Theory :** (`theory`)
 5. **Tasks :** (`tasks` — numbered list)
-6. **Tables & Observations :** (`tables` — truth tables, complexity tables, or comparison matrices)
-7. **Code :** (`source_files`)
-8. **Output :** (`outputs`)
-9. **Conclusion :** (`conclusion`)
+6. **Circuit Diagram :** (`schematics` — optional centered schematic images, e.g., Logisim `.png`)
+7. **Tables & Observations :** (`tables` — truth tables, complexity tables, or comparison matrices)
+8. **Boolean Expression :** (`boolean_expressions` — optional list of boolean equations)
+9. **Code :** (`source_files` — omit `.circ` XML files)
+10. **Output :** (`outputs`)
+11. **Conclusion :** (`conclusion`)
 
 ## `report.json` Schema
 
@@ -38,6 +40,9 @@ Full lab-report structure:
   "aim": "",
   "theory": "",
   "tasks": [],
+  "schematics": [
+    {"image": "outputs/schematic.png", "caption": "Half Adder Circuit"}
+  ],
   "tables": [
     {
       "caption": "Observation Table",
@@ -45,6 +50,7 @@ Full lab-report structure:
       "rows": [["Click", "Alert shown", "Alert shown"]]
     }
   ],
+  "boolean_expressions": ["Sum = A ⊕ B", "Carry = A · B"],
   "source_files": [
     {"path": "src/app.html", "label": "app.html", "language": "html"}
   ],

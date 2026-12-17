@@ -42,6 +42,6 @@ docker build -t do-my-practical-pdf:latest ./scripts/pdf
 
 - **Vault-Locked Workspace (`~/.config/do-my-practical/pointer.yaml`)**: Points to your `<vault_root>` holding `personal.yaml`, `index.md`, cross-subject `learning/global.md`, per-subject `profile.md` / `learnings.md` / `ledger.md`, ephemeral `work/`, and final `exports/`.
 - **Precedence**: `Subject Profile & Learnings > Personal Preferences > Universal Preferences` (synced from `universal_preferences.md` with offline fallback).
-- **3 Output Surfaces**: Routes each practical to Pure Page/DOM capture, Xvfb + Chromium window capture (`scripts/capture/Dockerfile`), or Terminal card PNGs (`scripts/pdf/render_terminal.py`).
+- **3 Output Surfaces + Logisim (`logisim.app`)**: Routes each practical to Pure Page/DOM capture, Xvfb + Chromium window capture (`scripts/capture/Dockerfile`), Terminal card PNGs (`scripts/pdf/render_terminal.py`), or `logisim.app` digital circuit simulation & `.circ` archiving (`references/logisim.md`).
 - **WeasyPrint PDF & Deterministic Audit**: `scripts/pdf/render_pdf.py` HTML-escapes all source files and renders configurable `standard` or `extended` lab reports; `scripts/pdf/audit_pdf.py` verifies text, images, and escaping before an independent review pass.
 - **Approval-Gated Export & Purge**: `scripts/package_export.py` bundles only the approved PDF and clean `src/` (stripping `node_modules`, `__pycache__`, `.o`, `.class`, `a.out`, etc.), verifies zip integrity, and purges `work/<subject>/<P_ID>/`.

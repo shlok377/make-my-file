@@ -117,6 +117,24 @@ def build_tokens(manifest: dict[str, Any], personal: dict[str, Any]) -> dict[str
     }
 
 
+def render_figures(entries: list[dict[str, Any]], base_dir: Path, default_alt: str) -> list[str]:
+    """Validate image paths and render centered <figure> blocks."""
+    blocks: list[str] = []
+    for entry in entries:
+        img_path = resolve_path(entry["image"], base_dir)
+        if not img_path.is_file() or img_path.stat().st_size == 0:
+            raise FileNotFoundError(f"Image missing or empty: {img_path}")
+        caption = clean_val(entry.get("caption", ""))
+        cap_html = f"<figcaption>{html.escape(caption)}</figcaption>" if caption else ""
+        blocks.append(
+            f'<figure class="output-figure">'
+            f'<img src="{html.escape(img_path.as_uri(), quote=True)}" alt="{html.escape(caption or default_alt, quote=True)}" />'
+            f"{cap_html}"
+            f"</figure>"
+        )
+    return blocks
+
+
 def render_table(table: dict[str, Any]) -> str:
     headers = table.get("headers", [])
     rows = table.get("rows", [])
@@ -186,19 +204,8 @@ def build_html(
             f"</div>"
         )
 
-    output_blocks: list[str] = []
-    for out_entry in manifest.get("outputs", []):
-        img_path = resolve_path(out_entry["image"], base_dir)
-        if not img_path.is_file() or img_path.stat().st_size == 0:
-            raise FileNotFoundError(f"Output image missing or empty: {img_path}")
-        caption = clean_val(out_entry.get("caption", ""))
-        cap_html = f"<figcaption>{html.escape(caption)}</figcaption>" if caption else ""
-        output_blocks.append(
-            f'<figure class="output-figure">'
-            f'<img src="{html.escape(img_path.as_uri(), quote=True)}" alt="{html.escape(caption or "Execution Output", quote=True)}" />'
-            f"{cap_html}"
-            f"</figure>"
-        )
+    schematic_blocks = render_figures(manifest.get("schematics", []), base_dir, "Circuit Schematic")
+    output_blocks = render_figures(manifest.get("outputs", []), base_dir, "Execution Output")
 
     sections: list[str] = []
     if pattern == "extended" and manifest.get("aim"):
@@ -214,9 +221,14 @@ def build_html(
     if pattern == "extended" and manifest.get("tasks"):
         items = "".join(f"<li>{html.escape(str(t))}</li>" for t in manifest["tasks"])
         sections.append(f"<section><h2>Tasks :</h2><ol>{items}</ol></section>")
+    if pattern == "extended" and schematic_blocks:
+        sections.append(f"<section><h2>Circuit Diagram :</h2>{''.join(schematic_blocks)}</section>")
     if pattern == "extended" and manifest.get("tables"):
         tables_html = "\n".join(render_table(tbl) for tbl in manifest["tables"])
         sections.append(f"<section><h2>Tables &amp; Observations :</h2>{tables_html}</section>")
+    if pattern == "extended" and manifest.get("boolean_expressions"):
+        expr_items = "".join(f"<li><code>{html.escape(str(e))}</code></li>" for e in manifest["boolean_expressions"])
+        sections.append(f"<section><h2>Boolean Expression :</h2><ul>{expr_items}</ul></section>")
     if source_blocks:
         sections.append(f"<section><h2>Code :</h2>{''.join(source_blocks)}</section>")
     if output_blocks:

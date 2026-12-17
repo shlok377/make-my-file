@@ -23,7 +23,7 @@ When the runtime supports subagents, dispatch a fresh subagent against this chec
 
 1. **Identity & Metadata**: Student name, roll no, subject code, subject name, and practical ID match `personal.yaml` and `profile.md`.
 2. **Pattern Completeness**: Every section required by the subject's `pdf_pattern` (`standard` or `extended`) and `learnings.md` is present with real content (no `TODO` or placeholder text).
-3. **Code Integrity**: Every file in `src/` intended for submission appears verbatim in `Source Code`, with HTML/angle-bracket characters visible literally.
+3. **Code Integrity**: Every source file in `src/` intended for text submission appears verbatim in `Code`, with HTML/angle-bracket characters visible literally (`.circ` circuit files stay in `src/` for `.zip` export without dumping raw XML into the PDF).
 4. **Output Authenticity**: Every figure in `Output` is legible, unclipped, matches the real run of `src/`, and uses the right surface (`references/output-capture.md`).
 5. **Visual Pagination**: No awkward mid-figure splits, empty trailing pages, or clipped code lines.
 

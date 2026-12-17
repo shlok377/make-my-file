@@ -5,6 +5,7 @@ subject_name: Web Technology
 faculty: Prof. Example
 portal_url: https://classroom.google.com/c/example
 runtime: node:20-slim
+# circuit_tool: logisim   # optional: enable for COA / Digital Logic / hybrid subjects
 pdf_pattern: standard
 layout:
   code_style: plain
