@@ -4,7 +4,7 @@ Two-tier setup: **Tier 1 (Global)** initializes the student's vault and baseline
 
 ## Tier 1: Global Onboarding
 
-Run when `~/.config/do-my-practical/pointer.yaml` is missing or unreadable.
+Run when `~/.config/make-my-file/pointer.yaml` (and legacy `~/.config/do-my-practical/pointer.yaml`) is missing or unreadable.
 
 ### 1. Gather Baseline Info
 Prefer the harness's interactive question tool (`ask_question` in Antigravity, `AskUserQuestion` in Claude Code, `request_user_input` in Codex CLI) for discrete choices, and gather free-text metadata in one concise prompt:
@@ -16,7 +16,7 @@ Prefer the harness's interactive question tool (`ask_question` in Antigravity, `
   - Full name, Enrollment/Roll number (never store literal `"NA"`), College, Department, City, Academic Year, Degree/Branch/Division, Semester, Batch, and target `<vault_root>` path (default `~/Documents/PracticalsVault`).
 
 ### 2. Initialize Pointer & Vault
-1. Create `~/.config/do-my-practical/pointer.yaml` using `templates/pointer.example.yaml`:
+1. Create `~/.config/make-my-file/pointer.yaml` using `templates/pointer.example.yaml`:
    ```yaml
    vault_root: <resolved_vault_path>
    ```
@@ -29,9 +29,9 @@ Prefer the harness's interactive question tool (`ask_question` in Antigravity, `
    - `<vault_root>/exports/`
 
 ### 3. Build PDF Docker Image
-Verify `do-my-practical-pdf:latest` is built from `<skill_dir>/scripts/pdf`:
+Verify `make-my-file-pdf:latest` is built from `<skill_dir>/scripts/pdf`:
 ```bash
-docker build -t do-my-practical-pdf:latest "<skill_dir>/scripts/pdf"
+docker build -t make-my-file-pdf:latest "<skill_dir>/scripts/pdf"
 ```
 
 ### 4. 1-Sample PDF Calibration
@@ -41,7 +41,7 @@ Generate and present one sample PDF matching `templates/reference_placeholder.pd
 3. Present `CALIBRATION_SAMPLE.pdf` to the student and ask for quick sign-off or layout tweaks (accent color, header/footer text, `standard` vs `extended`, `code_style`, `show_meta_grid`).
 4. Apply any feedback to `personal.yaml` and `learning/global.md`, then delete `<vault_root>/work/_calibration/`.
 
-**Completion criterion**: `pointer.yaml` exists, `<vault_root>/personal.yaml` and `index.md` are populated, `do-my-practical-pdf:latest` builds cleanly, and the student approves the calibration sample.
+**Completion criterion**: `pointer.yaml` exists, `<vault_root>/personal.yaml` and `index.md` are populated, `make-my-file-pdf:latest` builds cleanly, and the student approves the calibration sample.
 
 ---
 

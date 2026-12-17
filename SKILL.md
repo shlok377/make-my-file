@@ -1,9 +1,9 @@
 ---
-name: do-my-practical
+name: make-my-file
 description: Solve, execute, verify, and package college lab practicals inside isolated Docker containers and a locked student vault. Use when a student asks to complete or revise a practical or lab report, run onboarding or 1-sample PDF calibration, or update practical layout and universal preferences.
 ---
 
-# Do My Practical
+# MMF: Make My File
 
 Execute college practicals inside isolated Docker containers and a **locked** student vault, producing audited institutional PDFs and clean `.zip` submissions.
 
@@ -14,14 +14,14 @@ Follow these eight steps in strict order. Every step ends on its checkable compl
 **Interactive Questions Rule:** Whenever the harness exposes a clickable/TUI question tool (`ask_question` in Antigravity, `AskUserQuestion` in Claude Code, `request_user_input` in Codex CLI, or equivalent), prefer it for discrete choices, scope confirmations, and approval gates (putting the recommended option first). Fall back to one concise text message only when no interactive question tool exists or for multi-field free-text metadata.
 
 ### 1. Pointer & Workspace Lock
-Resolve `~/.config/do-my-practical/pointer.yaml` to obtain `vault_root` (expanding `~`). Lock all file creation, compilation, capture, and export strictly inside `<vault_root>`.
+Resolve `~/.config/make-my-file/pointer.yaml` (or legacy `~/.config/do-my-practical/pointer.yaml`) to obtain `vault_root` (expanding `~`). Lock all file creation, compilation, capture, and export strictly inside `<vault_root>`.
 - When `pointer.yaml` is missing or unreadable, run Tier 1 Global Onboarding in [`references/onboarding.md`](references/onboarding.md) before doing practical work.
 - **Done when**: `<vault_root>` resolves to an existing directory containing `personal.yaml` and `index.md`.
 
 ### 2. Universal Preferences Sync
 Fetch latest universal defaults with silent local fallback:
 ```bash
-curl -fsSL --max-time 3 https://raw.githubusercontent.com/shlok377/do-my-practical/main/universal_preferences.md 2>/dev/null \
+curl -fsSL --max-time 3 https://raw.githubusercontent.com/shlok377/make-my-file/main/universal_preferences.md 2>/dev/null \
   || cat universal_preferences.md
 ```
 Apply strict precedence: `Subject Profile & Learnings > Personal Preferences > Universal Preferences`.
@@ -53,7 +53,7 @@ Implement clean, raw student-style solution files inside `<vault_root>/work/<sub
 
 ### 6. PDF Build & Audit
 Build `<vault_root>/work/<subject_slug>/<P_ID>/report.json` matching the subject's `pdf_pattern` and knobs in [`references/pdf-patterns.md`](references/pdf-patterns.md). Unless the student supplied a custom sample PDF, treat [`templates/reference_placeholder.pdf`](templates/reference_placeholder.pdf) (via `scripts/pdf/render_pdf.py` + `templates/report_base.css`) as a **locked fill-in-the-blanks template**—populate placeholder fields only and never invent custom HTML, CSS, sections, or dividers. Never dump `.circ` XML into `source_files` or pass `"NA"` as a student ID.
-- Render `<ExportName>.pdf` and `report.html` inside `do-my-practical-pdf:latest` using `scripts/pdf/render_pdf.py`.
+- Render `<ExportName>.pdf` and `report.html` inside `make-my-file-pdf:latest` using `scripts/pdf/render_pdf.py`.
 - Run deterministic verification with `scripts/pdf/audit_pdf.py` (must exit `0`).
 - When the runtime supports subagents, dispatch a fresh auditor subagent against [`references/audit-checklist.md`](references/audit-checklist.md); otherwise perform an independent checklist audit on the rendered artifacts. Resolve any `REVISION_REQUIRED` findings before continuing.
 - Update `ledger.md` to `ready_for_approval`.

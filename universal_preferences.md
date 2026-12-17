@@ -1,4 +1,4 @@
-# Universal Preferences — Do My Practical
+# Universal Preferences — MMF: Make My File
 
 Student-agnostic defaults applied across all workspaces and subjects unless overridden by `personal.yaml` or `<vault_root>/learning/subjects/<subject_slug>/`.
 

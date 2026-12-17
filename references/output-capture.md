@@ -12,13 +12,13 @@ Select the surface that matches what the practical actually produces. Never fabr
 ## Surface 2: Browser-Chrome / Window / Xvfb
 **When**: Tasks demonstrating `alert()`, `confirm()`, `prompt()`, browser address bar, DevTools console, or desktop GUI windows (Tkinter/Swing).
 **How**:
-1. Build `do-my-practical-capture:latest` once from `scripts/capture/Dockerfile`:
+1. Build `make-my-file-capture:latest` once from `scripts/capture/Dockerfile`:
    ```bash
-   docker build -t do-my-practical-capture:latest "<skill_dir>/scripts/capture"
+   docker build -t make-my-file-capture:latest "<skill_dir>/scripts/capture"
    ```
 2. Run Xvfb + Chromium + `scrot` inside `docker run --rm`:
    ```bash
-   docker run --rm -v "$PWD:/work" -w /work do-my-practical-capture:latest \
+   docker run --rm -v "$PWD:/work" -w /work make-my-file-capture:latest \
      sh -c 'xvfb-run -s "-screen 0 1280x800x24" sh -c "chromium --no-sandbox --disable-gpu --window-size=1280,800 file:///work/src/index.html & sleep 3 && scrot /work/outputs/browser.png"'
    ```
    (For local HTTP apps or interactive clicks, drive the interaction script inside the same `xvfb-run` block before `scrot`.)
@@ -29,7 +29,7 @@ Select the surface that matches what the practical actually produces. Never fabr
 1. Redirect real container stdout/stderr to `outputs/stdout.txt`.
 2. Render `outputs/stdout.txt` into a clean terminal PNG via `scripts/pdf/render_terminal.py` using `--prompt "~/<enrollment_number> > <command>"` (never show `/work` or `docker run` paths in the terminal image):
    ```bash
-   docker run --rm -v "$PWD:/work" -w /work do-my-practical-pdf:latest \
+   docker run --rm -v "$PWD:/work" -w /work make-my-file-pdf:latest \
      python3 /opt/dmp/render_terminal.py \
      --input outputs/stdout.txt \
      --output outputs/term.png \

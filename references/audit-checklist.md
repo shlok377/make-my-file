@@ -3,9 +3,9 @@
 Run both checks before presenting any PDF to the student.
 
 ## 1. Deterministic Script Audit
-Execute inside `do-my-practical-pdf:latest`:
+Execute inside `make-my-file-pdf:latest`:
 ```bash
-docker run --rm -v "$PWD:/work" -w /work do-my-practical-pdf:latest \
+docker run --rm -v "$PWD:/work" -w /work make-my-file-pdf:latest \
   python3 /opt/dmp/audit_pdf.py \
   --pdf "<ExportName>.pdf" \
   --html report.html \

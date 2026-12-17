@@ -1,11 +1,11 @@
 # Vault Schema & State Management
 
-All persistent state and active practical work live inside `<vault_root>`, resolved via `~/.config/do-my-practical/pointer.yaml`.
+All persistent state and active practical work live inside `<vault_root>`, resolved via `~/.config/make-my-file/pointer.yaml`.
 
 ## Directory Tree
 
 ```text
-~/.config/do-my-practical/
+~/.config/make-my-file/
 └── pointer.yaml                        # Points to vault_root
 
 <vault_root>/

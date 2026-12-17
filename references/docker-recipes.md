@@ -44,13 +44,13 @@ All examples assume `$PWD` is `<vault_root>/work/<subject_slug>/<P_ID>`:
 
 For interactive CLI programs, feed scripted test inputs via stdin (`printf "10\n20\n" | ...`) and record both prompt lines and program output into `outputs/stdout.txt`.
 
-## PDF Pipeline (`do-my-practical-pdf:latest`)
+## PDF Pipeline (`make-my-file-pdf:latest`)
 
 Mount the practical work dir as `/work`, `personal.yaml` as `/config/personal.yaml`, and `templates/report_base.css` as `/config/report_base.css`:
 
 ```bash
 # 1. Terminal card PNG (always use ~/<enrollment_number> > <cmd>, never /work or docker paths)
-docker run --rm -v "$PWD:/work" -w /work do-my-practical-pdf:latest \
+docker run --rm -v "$PWD:/work" -w /work make-my-file-pdf:latest \
   python3 /opt/dmp/render_terminal.py \
   --input outputs/stdout.txt \
   --output outputs/term.png \
@@ -63,7 +63,7 @@ docker run --rm \
   -v "$PWD:/work" \
   -v "<vault_root>/personal.yaml:/config/personal.yaml:ro" \
   -v "<skill_dir>/templates/report_base.css:/config/report_base.css:ro" \
-  -w /work do-my-practical-pdf:latest \
+  -w /work make-my-file-pdf:latest \
   python3 /opt/dmp/render_pdf.py \
   --manifest report.json \
   --personal /config/personal.yaml \
@@ -72,7 +72,7 @@ docker run --rm \
   --html-out report.html
 
 # 3. Deterministic Audit
-docker run --rm -v "$PWD:/work" -w /work do-my-practical-pdf:latest \
+docker run --rm -v "$PWD:/work" -w /work make-my-file-pdf:latest \
   python3 /opt/dmp/audit_pdf.py \
   --pdf "<ExportName>.pdf" \
   --html report.html \
