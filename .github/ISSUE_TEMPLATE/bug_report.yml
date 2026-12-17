@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a bug in Make My File scripts, Docker build, or skill instructions.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly.
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: AI Harness
+      options:
+        - Antigravity
+        - Claude Code
+        - Codex CLI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / logs
+      description: Paste any command output or audit_pdf.py errors (remove personal enrollment numbers first).
+    validations:
+      required: true

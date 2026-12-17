@@ -45,3 +45,8 @@ docker build -t make-my-file-pdf:latest ./scripts/pdf
 - **3 Output Surfaces + Logisim (`logisim.app`)**: Routes each practical to Pure Page/DOM capture, Xvfb + Chromium window capture (`scripts/capture/Dockerfile`), Terminal card PNGs (`scripts/pdf/render_terminal.py`), or `logisim.app` digital circuit simulation & `.circ` archiving (`references/logisim.md`).
 - **WeasyPrint PDF & Deterministic Audit**: `scripts/pdf/render_pdf.py` HTML-escapes all source files and renders reports strictly matching `templates/reference_placeholder.pdf` by default (or the student's 1-sample PDF); `scripts/pdf/audit_pdf.py` verifies text, images, and escaping before an independent review pass.
 - **Approval-Gated Export & Purge**: `scripts/package_export.py` bundles only the approved PDF and clean `src/` (stripping `node_modules`, `__pycache__`, `.o`, `.class`, `a.out`, etc.), verifies zip integrity, and purges `work/<subject>/<P_ID>/`.
+
+## Contributing & License
+
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Direct pushes to `main` are blocked; all changes go through Pull Requests and CI.
+- **License:** [GNU General Public License v3.0 (GPL-3.0)](LICENSE).

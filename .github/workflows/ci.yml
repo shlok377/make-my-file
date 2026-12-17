@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check shell & Python syntax
+        run: |
+          bash -n install.sh
+          ./install.sh --help
+          python3 -m py_compile scripts/package_export.py scripts/pdf/render_terminal.py scripts/pdf/render_pdf.py scripts/pdf/audit_pdf.py
+
+      - name: Build PDF Docker image
+        run: docker build -t make-my-file-pdf:latest ./scripts/pdf
+
+      - name: Run end-to-end PDF, audit, and export packager checks
+        run: |
+          mkdir -p /tmp/mmf_ci/work/src /tmp/mmf_ci/work/outputs /tmp/mmf_ci/exports
+          printf '<button onclick="alert(1)">Hi</button>\n' > /tmp/mmf_ci/work/src/app.html
+          printf '__pycache__\n' > /tmp/mmf_ci/work/src/ignore.tmp
+          printf 'Hello CI\n' > /tmp/mmf_ci/work/outputs/stdout.txt
+
+          docker run --rm -v /tmp/mmf_ci/work:/work -w /work make-my-file-pdf:latest \
+            python3 /opt/dmp/render_terminal.py \
+            --input outputs/stdout.txt \
+            --output outputs/term.png \
+            --prompt "~/990001010001 > python3 app.py"
+
+          cat <<'EOF' > /tmp/mmf_ci/work/report.json
+          {
+            "subject_code": "CS301",
+            "subject_name": "Web Technology",
+            "subject_slug": "web",
+            "practical_id": "P01",
+            "pattern": "standard",
+            "problem_statement": "Render a button.",
+            "source_files": [{"path": "src/app.html", "language": "html"}],
+            "outputs": [{"image": "outputs/term.png"}]
+          }
+          EOF
+
+          docker run --rm \
+            -v /tmp/mmf_ci/work:/work \
+            -v "$PWD/templates/personal.example.yaml:/config/personal.yaml:ro" \
+            -v "$PWD/templates/report_base.css:/config/report_base.css:ro" \
+            -w /work make-my-file-pdf:latest \
+            python3 /opt/dmp/render_pdf.py \
+            --manifest report.json \
+            --personal /config/personal.yaml \
+            --css /config/report_base.css \
+            --output 990001010001_web_P01.pdf \
+            --html-out report.html
+
+          docker run --rm -v /tmp/mmf_ci/work:/work -w /work make-my-file-pdf:latest \
+            python3 /opt/dmp/audit_pdf.py \
+            --pdf 990001010001_web_P01.pdf \
+            --html report.html \
+            --expect "Enrollment No. : 990001010001" \
+            --expect "Practical No : 1" \
+            --expect "<button onclick="
+
+          printf '<html><body><hr/></body></html>' > /tmp/mmf_ci/bad.html
+          if docker run --rm -v /tmp/mmf_ci:/work -w /work make-my-file-pdf:latest \
+            python3 /opt/dmp/audit_pdf.py --pdf work/990001010001_web_P01.pdf --html bad.html; then
+            echo "Expected audit_pdf.py to reject <hr/>"
+            exit 1
+          fi
+
+          python3 scripts/package_export.py \
+            --pdf /tmp/mmf_ci/work/990001010001_web_P01.pdf \
+            --src /tmp/mmf_ci/work/src \
+            --output /tmp/mmf_ci/exports/990001010001_web_P01.zip \
+            --work-dir /tmp/mmf_ci/work \
+            --purge
+
+          test ! -e /tmp/mmf_ci/work
+          python3 -c "import zipfile; names = zipfile.ZipFile('/tmp/mmf_ci/exports/990001010001_web_P01.zip').namelist(); assert names == ['990001010001_web_P01.pdf', 'src/app.html'], names"
