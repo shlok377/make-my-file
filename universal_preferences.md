@@ -10,7 +10,7 @@ Student-agnostic defaults applied across all workspaces and subjects unless over
 2. **Docker Hygiene**: Execute every compilation, runtime test, capture, and PDF render inside ephemeral `docker run --rm` containers. Keep the host free of extra language toolchains and PDF libraries.
 3. **Verified Real Outputs**: Capture outputs strictly from executing the final code in `src/` against real inputs. Visually inspect every captured PNG before embedding it into the PDF.
 4. **Safe Code Escaping**: Render all source files through `scripts/pdf/render_pdf.py` so HTML, XML, and script tags are HTML-escaped and displayed verbatim.
-5. **Batched Clarifications**: Group any prompt ambiguities (multi-part practicals, grouped submissions, unclear runtime constraints) into a single concise message.
+5. **Interactive Choice Prompts**: Prefer the harness's interactive question tool (`ask_question` in Antigravity, `AskUserQuestion` in Claude Code, `request_user_input` in Codex CLI) for discrete selections, grouped-practical confirmations, and approval gates; batch any free-text ambiguities into a single concise message.
 6. **Approval Before Purge**: Present the audited PDF to the student and wait for explicit approval before creating the export `.zip` and purging `<vault_root>/work/<subject>/<P_ID>/`.
 7. **Terse Learnings**: Record each subject-specific user revision or preference correction as a single imperative line in that subject's own folder (`<vault_root>/learning/subjects/<subject_slug>/learnings.md`), and record cross-subject rules in `<vault_root>/learning/global.md`.
 
@@ -20,7 +20,7 @@ Student-agnostic defaults applied across all workspaces and subjects unless over
 3. **No Comment Spam**: Omit redundant, obvious, or boilerplate comments.
 4. **Zero UI Animations & Filler Copy**: For Web/UI labs, use plain, functional styling with zero animations/transitions and zero "Lorem Ipsum", marketing fluff, or filler descriptions.
 5. **No Generic Demo Placeholders**: Never write lazy placeholder labels like `"Demo Name 1"`, `"Demo Container"`, `"Person 1"`, `"Person 2"`, or `"Test Item"`; use concise, realistic domain values when sample data is required.
-6. **Strict Section Discipline**: Follow the configured `pdf_pattern` (`standard` or `extended`)—never invent extra sections (like Algorithm, Complexity, or Theory) unless the pattern or prompt asks for them.
+6. **Strict Template Fidelity**: Never invent custom PDF designs. Unless overridden by the student's uploaded sample PDF, follow `templates/reference_placeholder.pdf` strictly by populating `report.json` placeholders into `scripts/pdf/render_pdf.py` + `templates/report_base.css`. Never invent extra sections (like Aim, Algorithm, Complexity, or Theory) in `standard` mode.
 7. **No Dividers or Duplicate Headers/Footers**: Never insert `---`, `***`, or `<hr>` dividers, and never duplicate headers/footers inside the body (`@page` handles them).
 8. **Grouped Practicals Gate**: If a practical is grouped with others (e.g., Practicals 6–9), ask which ones to include before starting.
 

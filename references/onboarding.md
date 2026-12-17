@@ -6,12 +6,14 @@ Two-tier setup: **Tier 1 (Global)** initializes the student's vault and baseline
 
 Run when `~/.config/do-my-practical/pointer.yaml` is missing or unreadable.
 
-### 1. Gather Baseline Info (One Batched Prompt)
-Ask the student in one concise message for:
-- **Student metadata**: Full name, Enrollment/Roll number (never store literal `"NA"`), College, Department, City, Academic Year, Degree/Branch/Division, Semester, Batch.
-- **Vault location**: Target `<vault_root>` path (suggest `~/Documents/PracticalsVault`).
-- **Default report style**: `pdf_pattern` (`standard` or `extended`), `code_style` (`plain` default, `light`, or `dark`), `show_meta_grid` (`false` default or `true`), `terminal_theme` (`dark` or `light`), and preferred `accent_color` (default `#1560bd`).
-- **Optional 1-sample calibration**: Invite them to attach or describe one past practical PDF if they want header/footer/section formatting matched. If they do not attach one, strictly follow `templates/reference_placeholder.pdf`.
+### 1. Gather Baseline Info
+Prefer the harness's interactive question tool (`ask_question` in Antigravity, `AskUserQuestion` in Claude Code, `request_user_input` in Codex CLI) for discrete choices, and gather free-text metadata in one concise prompt:
+- **Interactive choices** (via `ask_question` / `AskUserQuestion` / `request_user_input` when available):
+  - Reference layout: `Use bundled reference_placeholder.pdf (Recommended)` vs `Upload my own sample PDF`
+  - Default `pdf_pattern`: `standard (Recommended)` vs `extended`
+  - Output terminal card theme: `dark (Recommended)` vs `light`
+- **Student & vault text fields** (one batched message):
+  - Full name, Enrollment/Roll number (never store literal `"NA"`), College, Department, City, Academic Year, Degree/Branch/Division, Semester, Batch, and target `<vault_root>` path (default `~/Documents/PracticalsVault`).
 
 ### 2. Initialize Pointer & Vault
 1. Create `~/.config/do-my-practical/pointer.yaml` using `templates/pointer.example.yaml`:
@@ -47,12 +49,11 @@ Generate and present one sample PDF matching `templates/reference_placeholder.pd
 
 Run lazily when `<vault_root>/learning/subjects/<subject_slug>/` does not exist.
 
-### 1. Gather Subject Details (One Batched Prompt)
-Ask in one message for:
-- `subject_code`, `subject_name`, `faculty` (optional)
+### 1. Gather Subject Details
+Use the harness's interactive question tool (`ask_question` / `AskUserQuestion` / `request_user_input`) when available for `runtime` (`python`, `c`, `cpp`, `node`, `php`, `java`, `sqlite`, `web`, `logisim`) and `pdf_pattern` (`standard (Recommended)` vs `extended`), and ask concisely for:
+- `subject_code`, `subject_name`, `subject_abbr` (e.g., `WT`, `DSA`, `COA`), `faculty` (optional)
 - `portal_url` (Google Classroom / LMS URL, if applicable)
-- Primary `runtime` (`python`, `c`, `cpp`, `node`, `php`, `java`, `sqlite`, `web`, `logisim`) and optional `circuit_tool: logisim` for hybrid subjects
-- Any layout overrides (`standard` vs `extended`, custom sections like Aim/Theory/Truth Table/Conclusion) or grouping rules (e.g., whether sub-tasks combine into one PDF).
+- Optional `circuit_tool: logisim` for hybrid subjects, or grouping rules (whether sub-tasks combine into one PDF).
 
 ### 2. Initialize Subject Memory
 Create `<vault_root>/learning/subjects/<subject_slug>/`:

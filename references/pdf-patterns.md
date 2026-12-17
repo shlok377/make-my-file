@@ -1,6 +1,8 @@
 # PDF Patterns & Manifest Reference
 
-`scripts/pdf/render_pdf.py` compiles a JSON manifest (`report.json`), `personal.yaml`, and `templates/report_base.css` into an A4 PDF via WeasyPrint. When a student has not provided a custom sample PDF, strictly follow `templates/reference_placeholder.pdf` (which `templates/report_base.css` reproduces by default).
+`scripts/pdf/render_pdf.py` compiles a JSON manifest (`report.json`), `personal.yaml`, and `templates/report_base.css` into an A4 PDF via WeasyPrint.
+
+**Locked Template Rule:** When a student has not provided a custom sample PDF, treat `templates/reference_placeholder.pdf` as a strict fill-in-the-blanks form. Never write custom HTML/CSS or invent extra visual styling—populate `report.json` placeholders and run `render_pdf.py` with `templates/report_base.css`.
 
 ## Layout Patterns
 

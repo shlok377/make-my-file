@@ -11,6 +11,8 @@ Execute college practicals inside isolated Docker containers and a **locked** st
 
 Follow these eight steps in strict order. Every step ends on its checkable completion criterion before advancing.
 
+**Interactive Questions Rule:** Whenever the harness exposes a clickable/TUI question tool (`ask_question` in Antigravity, `AskUserQuestion` in Claude Code, `request_user_input` in Codex CLI, or equivalent), prefer it for discrete choices, scope confirmations, and approval gates (putting the recommended option first). Fall back to one concise text message only when no interactive question tool exists or for multi-field free-text metadata.
+
 ### 1. Pointer & Workspace Lock
 Resolve `~/.config/do-my-practical/pointer.yaml` to obtain `vault_root` (expanding `~`). Lock all file creation, compilation, capture, and export strictly inside `<vault_root>`.
 - When `pointer.yaml` is missing or unreadable, run Tier 1 Global Onboarding in [`references/onboarding.md`](references/onboarding.md) before doing practical work.
@@ -50,7 +52,7 @@ Implement clean, raw student-style solution files inside `<vault_root>/work/<sub
 - **Done when**: Code or circuit runs cleanly and every PNG in `outputs/` passes visual inspection.
 
 ### 6. PDF Build & Audit
-Build `<vault_root>/work/<subject_slug>/<P_ID>/report.json` matching the subject's `pdf_pattern` and knobs in [`references/pdf-patterns.md`](references/pdf-patterns.md) (never invent `aim`/`theory`/`conclusion` in `standard` mode, never dump `.circ` XML into `source_files`, never pass `NA` as a student ID, and never emit dividers).
+Build `<vault_root>/work/<subject_slug>/<P_ID>/report.json` matching the subject's `pdf_pattern` and knobs in [`references/pdf-patterns.md`](references/pdf-patterns.md). Unless the student supplied a custom sample PDF, treat [`templates/reference_placeholder.pdf`](templates/reference_placeholder.pdf) (via `scripts/pdf/render_pdf.py` + `templates/report_base.css`) as a **locked fill-in-the-blanks template**—populate placeholder fields only and never invent custom HTML, CSS, sections, or dividers. Never dump `.circ` XML into `source_files` or pass `"NA"` as a student ID.
 - Render `<ExportName>.pdf` and `report.html` inside `do-my-practical-pdf:latest` using `scripts/pdf/render_pdf.py`.
 - Run deterministic verification with `scripts/pdf/audit_pdf.py` (must exit `0`).
 - When the runtime supports subagents, dispatch a fresh auditor subagent against [`references/audit-checklist.md`](references/audit-checklist.md); otherwise perform an independent checklist audit on the rendered artifacts. Resolve any `REVISION_REQUIRED` findings before continuing.

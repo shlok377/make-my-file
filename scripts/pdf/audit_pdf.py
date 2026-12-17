@@ -20,6 +20,7 @@ class CodeAndImageInspector(HTMLParser):
         self.in_code = False
         self.unescaped_tags: list[str] = []
         self.missing_images: list[str] = []
+        self.forbidden_tags: list[str] = []
         self.image_count = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -32,6 +33,9 @@ class CodeAndImageInspector(HTMLParser):
             return
         if self.in_pre and self.in_code:
             self.unescaped_tags.append(tag)
+            return
+        if tag_lower == "hr":
+            self.forbidden_tags.append(tag)
             return
         if tag_lower == "img":
             self.image_count += 1
@@ -84,6 +88,10 @@ def audit(pdf_path: Path, html_path: Path | None, expected: list[str], min_pages
             if inspector.unescaped_tags:
                 errors.append(
                     f"Unescaped HTML tags found inside <pre><code>: {inspector.unescaped_tags}"
+                )
+            if inspector.forbidden_tags:
+                errors.append(
+                    f"Forbidden divider tags found in report HTML: {inspector.forbidden_tags}"
                 )
             if inspector.missing_images:
                 errors.append(f"Missing or empty <img> files: {inspector.missing_images}")
