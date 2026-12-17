@@ -45,4 +45,4 @@ After installation and `docker build` succeed, do not stop to ask if the user wa
 1. Check `~/.config/make-my-file/pointer.yaml` (and legacy `~/.config/do-my-practical/pointer.yaml`).
 2. When missing, gather baseline layout choices via your interactive question tool (`ask_question` / `AskUserQuestion` / `request_user_input` when available) and present the copyable metadata block from `references/onboarding.md`.
 3. Initialize `pointer.yaml`, `<vault_root>/personal.yaml`, `<vault_root>/index.md`, and `<vault_root>/learning/global.md`.
-4. Run the **1-Sample PDF Calibration** step and confirm layout sign-off with the user.
+4. Offer **Tier 2: Subject Micro-Onboarding**, and let the user know they can skip it now and start creating practicals right away (Tier 2 still auto-triggers the first time a prompt targets an unconfigured subject).
