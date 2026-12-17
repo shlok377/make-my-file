@@ -8,10 +8,10 @@ Run when `~/.config/do-my-practical/pointer.yaml` is missing or unreadable.
 
 ### 1. Gather Baseline Info (One Batched Prompt)
 Ask the student in one concise message for:
-- **Student metadata**: Full name, Roll number (leave blank if none; never store literal `"NA"`), Enrollment number (optional), College, Department, Semester, Batch.
+- **Student metadata**: Full name, Enrollment/Roll number (never store literal `"NA"`), College, Department, City, Academic Year, Degree/Branch/Division, Semester, Batch.
 - **Vault location**: Target `<vault_root>` path (suggest `~/Documents/PracticalsVault`).
-- **Default report style**: `pdf_pattern` (`standard` or `extended`), `code_style` (`plain` default, `light`, or `dark`), `show_meta_grid` (`false` default or `true`), `terminal_theme` (`dark` or `light`), and preferred `accent_color` (default `#1a365d`).
-- **Optional 1-sample calibration**: Invite them to attach or describe one past practical PDF if they want header/footer/section tokens matched immediately.
+- **Default report style**: `pdf_pattern` (`standard` or `extended`), `code_style` (`plain` default, `light`, or `dark`), `show_meta_grid` (`false` default or `true`), `terminal_theme` (`dark` or `light`), and preferred `accent_color` (default `#1560bd`).
+- **Optional 1-sample calibration**: Invite them to attach or describe one past practical PDF if they want header/footer/section formatting matched. If they do not attach one, strictly follow `templates/reference_placeholder.pdf`.
 
 ### 2. Initialize Pointer & Vault
 1. Create `~/.config/do-my-practical/pointer.yaml` using `templates/pointer.example.yaml`:
@@ -33,9 +33,9 @@ docker build -t do-my-practical-pdf:latest "<skill_dir>/scripts/pdf"
 ```
 
 ### 4. 1-Sample PDF Calibration
-Generate and present one sample PDF matching `universal_preferences.md` rules before running real practicals:
+Generate and present one sample PDF matching `templates/reference_placeholder.pdf` (or the student's uploaded sample) and `universal_preferences.md` rules before running real practicals:
 1. Create a tiny temporary calibration folder inside `<vault_root>/work/_calibration/` with a plain, raw 3-line student script (`sample.py`, no type annotations or filler comments) and `stdout.txt`.
-2. Render `term.png` with `render_terminal.py` and `CALIBRATION_SAMPLE.pdf` with `render_pdf.py` + `personal.yaml` using `pattern: "standard"` (`problem_statement`, `source_files`, `outputs` — no invented `aim` or dividers).
+2. Render `term.png` with `render_terminal.py` and `CALIBRATION_SAMPLE.pdf` with `render_pdf.py` + `personal.yaml` using `pattern: "standard"` (`problem_statement`, `source_files`, `outputs` — strictly matching `templates/reference_placeholder.pdf` visuals).
 3. Present `CALIBRATION_SAMPLE.pdf` to the student and ask for quick sign-off or layout tweaks (accent color, header/footer text, `standard` vs `extended`, `code_style`, `show_meta_grid`).
 4. Apply any feedback to `personal.yaml` and `learning/global.md`, then delete `<vault_root>/work/_calibration/`.
 

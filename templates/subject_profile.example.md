@@ -11,7 +11,7 @@ layout:
   code_style: plain
   show_meta_grid: false
   terminal_theme: dark
-  accent_color: "#1a365d"
+  accent_color: "#1560bd"
 ---
 
 # Subject Profile: Web Technology

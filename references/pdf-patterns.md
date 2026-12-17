@@ -1,15 +1,16 @@
 # PDF Patterns & Manifest Reference
 
-`scripts/pdf/render_pdf.py` compiles a JSON manifest (`report.json`), `personal.yaml`, and `templates/report_base.css` into an A4 PDF via WeasyPrint.
+`scripts/pdf/render_pdf.py` compiles a JSON manifest (`report.json`), `personal.yaml`, and `templates/report_base.css` into an A4 PDF via WeasyPrint. When a student has not provided a custom sample PDF, strictly follow `templates/reference_placeholder.pdf` (which `templates/report_base.css` reproduces by default).
 
 ## Layout Patterns
 
 ### `standard`
-Focused code-and-output submission (strictly excludes Aim, Theory, Tasks, Tables, and Conclusion):
-1. Centered underlined title (`<P_ID> : <Title>` or `Practical No : <P_ID>`, plus optional `show_meta_grid`)
-2. **Problem Statement :** (`problem_statement`)
-3. **Code :** (`source_files` — plain unboxed monospace text by default; labeled per file when multiple files exist)
-4. **Output :** (`outputs` — centered `<figure>` output images)
+Focused code-and-output submission matching `templates/reference_placeholder.pdf` (strictly excludes Aim, Theory, Tasks, Tables, and Conclusion):
+1. Running header (`@top-left`: `Enrollment No. : <ID>`, `@top-right`: `<Subject Name> (<Subject Code>)`) and running footer (`@bottom-left`: `<Batch>/<Degree>_<Year>_<Branch>_DIV-<Div>/Sem-<Sem>/<SubjAbbr>`, `@bottom-right`: `<Department>, <College>, <City>`)
+2. Centered blue underlined title (`Practical No : <N>`)
+3. Inline blue label **`Problem Statement :`** followed by black statement text
+4. Bold black **`<Language>:`** headings (`HTML:`, `Python:`, `C:`, etc.) with plain unboxed black monospace code
+5. Bold black **`Output :`** heading with clean output screenshot(s)
 
 ### `extended`
 Full lab-report structure:

@@ -25,13 +25,16 @@ Student-agnostic defaults applied across all workspaces and subjects unless over
 8. **Grouped Practicals Gate**: If a practical is grouped with others (e.g., Practicals 6–9), ask which ones to include before starting.
 
 ## Default Layout Tokens
+When the student does not provide a custom sample PDF, match `templates/reference_placeholder.pdf` strictly:
 ```yaml
 pdf_pattern: standard          # standard | extended
 code_style: plain              # plain | light | dark
-show_meta_grid: false          # false (minimal header) | true (2-column metadata grid)
+show_meta_grid: false          # false (minimal centered underlined title) | true
 terminal_theme: dark           # dark | light
-accent_color: "#1a365d"
-header_template: "{subject_code} — {subject_name} | {practical_id}"
-footer_template: "{student_id} | {student_name}"
+accent_color: "#1560bd"
+header_left_template: "{header_left_auto}"
+header_right_template: "{header_right_auto}"
+footer_left_template: "{footer_left_auto}"
+footer_right_template: "{footer_right_auto}"
 export_naming: "{student_id}_{subject_slug}_{practical_id}"
 ```

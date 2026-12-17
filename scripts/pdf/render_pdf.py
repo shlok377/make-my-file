@@ -11,50 +11,28 @@ from typing import Any
 import weasyprint
 import yaml
 
-FALLBACK_CSS = Path(__file__).resolve().parent.joinpath("report_base.css").read_text(encoding="utf-8") if Path(__file__).resolve().parent.joinpath("report_base.css").exists() else """
-:root {
-  --accent-color: #1a365d;
-  --accent-soft: #eef3f8;
-  --text-color: #000000;
-  --muted-color: #334155;
-  --border-color: #cbd5e0;
-  --font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
-  --mono-font: "Liberation Mono", "DejaVu Sans Mono", monospace;
-  --code-bg: transparent;
-  --code-fg: #000000;
-  --code-border: none;
+FALLBACK_CSS_PATH = Path(__file__).resolve().parent / "report_base.css"
+
+LANG_DISPLAY = {
+    "c": "C",
+    "cpp": "C++",
+    "c++": "C++",
+    "py": "Python",
+    "python": "Python",
+    "js": "JavaScript",
+    "javascript": "JavaScript",
+    "ts": "TypeScript",
+    "typescript": "TypeScript",
+    "html": "HTML",
+    "css": "CSS",
+    "java": "Java",
+    "php": "PHP",
+    "sql": "SQL",
+    "sqlite": "SQL",
+    "sh": "Shell",
+    "bash": "Bash",
+    "asm": "Assembly",
 }
-@page {
-  size: A4;
-  margin: 20mm 16mm 20mm 16mm;
-  @top-left { content: var(--header-text, ""); font-family: var(--font-family); font-size: 8.5pt; color: var(--muted-color); }
-  @bottom-left { content: var(--footer-text, ""); font-family: var(--font-family); font-size: 8.5pt; color: var(--muted-color); }
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: var(--font-family); font-size: 8.5pt; color: var(--muted-color); }
-}
-* { box-sizing: border-box; }
-body { font-family: var(--font-family); font-size: 10.5pt; line-height: 1.5; color: var(--text-color); margin: 0; padding: 0; }
-.doc-header { margin-bottom: 14pt; }
-.doc-header.minimal { text-align: center; }
-.doc-header h1 { font-size: 15pt; line-height: 1.25; color: var(--accent-color); margin: 0 0 8pt 0; }
-.doc-header.minimal h1 { text-decoration: underline; text-underline-offset: 3pt; }
-.meta-grid { width: 100%; border-collapse: collapse; font-size: 9pt; background: var(--accent-soft); border: 0.75pt solid var(--border-color); }
-.meta-grid td { padding: 4pt 8pt; border: 0.5pt solid var(--border-color); }
-.meta-grid .meta-label { font-weight: 700; color: var(--accent-color); width: 16%; }
-section { margin-bottom: 12pt; }
-h2 { font-size: 11.5pt; color: var(--accent-color); margin: 12pt 0 5pt 0; page-break-after: avoid; }
-.code-block { margin: 6pt 0 10pt 0; }
-.code-block.boxed { border: 0.75pt solid var(--code-border); border-radius: 4pt; overflow: hidden; }
-.code-label { font-family: var(--mono-font); font-size: 9pt; font-weight: 700; color: var(--accent-color); margin-bottom: 4pt; }
-.code-block.boxed .code-label { background: var(--accent-soft); padding: 4pt 8pt; margin-bottom: 0; border-bottom: 0.75pt solid var(--code-border); }
-pre { margin: 0; padding: 2pt 0 6pt 10pt; background: transparent; color: var(--code-fg); font-family: var(--mono-font); font-size: 9pt; line-height: 1.42; white-space: pre-wrap; word-break: break-word; }
-.code-block.boxed pre { padding: 8pt 10pt; background: var(--code-bg); }
-table.data-table { width: 100%; border-collapse: collapse; margin: 8pt 0 10pt 0; font-size: 9.5pt; page-break-inside: avoid; }
-table.data-table th { background: var(--accent-color); color: #ffffff; text-align: left; padding: 5pt 8pt; border: 0.5pt solid var(--accent-color); }
-table.data-table td { padding: 4.5pt 8pt; border: 0.5pt solid var(--border-color); }
-figure.output-figure { margin: 6pt 0 10pt 0; padding: 2pt 0; text-align: center; page-break-inside: avoid; }
-figure.output-figure img { max-width: 100%; max-height: 195mm; display: block; margin: 0 auto; object-fit: contain; }
-figure.output-figure figcaption { margin-top: 4pt; font-size: 8.8pt; color: var(--muted-color); }
-"""
 
 EMPTY_MARKERS = {"", "na", "n/a", "none", "null", "-", "nil"}
 
@@ -73,7 +51,7 @@ def format_template(template: str, tokens: dict[str, str]) -> str:
         def __missing__(self, key: str) -> str:
             return ""
 
-    return template.format_map(SafeDict(tokens)).strip(" |—-")
+    return template.format_map(SafeDict(tokens)).strip(" |—-,")
 
 
 def resolve_path(raw: str, base_dir: Path) -> Path:
@@ -85,40 +63,83 @@ def load_css(css_path: Path | None) -> str:
     if css_path and css_path.exists():
         return css_path.read_text(encoding="utf-8")
     for candidate in (
-        Path(__file__).resolve().parent / "report_base.css",
+        FALLBACK_CSS_PATH,
         Path(__file__).resolve().parents[2] / "templates" / "report_base.css",
     ):
         if candidate.exists():
             return candidate.read_text(encoding="utf-8")
-    return FALLBACK_CSS
+    return "body { font-family: sans-serif; font-size: 10.5pt; color: #000; }"
 
 
 def build_tokens(manifest: dict[str, Any], personal: dict[str, Any]) -> dict[str, str]:
     student = personal.get("student", {}) if isinstance(personal.get("student"), dict) else {}
     raw_roll = clean_val(student.get("roll_no", manifest.get("roll_no", "")))
     raw_enroll = clean_val(student.get("enrollment_no", manifest.get("enrollment_no", "")))
-    primary_id = raw_roll or raw_enroll
+    primary_id = raw_enroll or raw_roll
+
+    academic_year = clean_val(student.get("academic_year", manifest.get("academic_year", "")))
+    degree = clean_val(student.get("degree", manifest.get("degree", "")))
+    year = clean_val(student.get("year", manifest.get("year", "")))
+    branch = clean_val(student.get("branch", manifest.get("branch", "")))
+    division = clean_val(student.get("division", manifest.get("division", "")))
+    semester = clean_val(student.get("semester", manifest.get("semester", "")))
+    batch = clean_val(student.get("batch", manifest.get("batch", "")))
+    subject_code = clean_val(manifest.get("subject_code", ""))
+    subject_name = clean_val(manifest.get("subject_name", ""))
+    subject_slug = clean_val(manifest.get("subject_slug", ""))
+    subject_abbr = clean_val(manifest.get("subject_abbr", "")) or subject_slug.upper()
+
+    college = clean_val(student.get("college", manifest.get("college", "")))
+    department = clean_val(student.get("department", manifest.get("department", "")))
+    city = clean_val(student.get("city", manifest.get("city", "")))
+
+    class_parts = [p for p in (degree, year, branch) if p]
+    if division:
+        class_parts.append(f"DIV-{division}")
+    class_str = "_".join(class_parts)
+
+    batch_prefix = academic_year or batch
+    sem_str = f"Sem-{semester}" if semester else ""
+    footer_left_auto = "/".join(p for p in (batch_prefix, class_str, sem_str, subject_abbr) if p)
+    footer_right_auto = ", ".join(p for p in (department, college, city) if p)
+
+    header_left_auto = f"Enrollment No. : {primary_id}" if primary_id else ""
+    if subject_name and subject_code:
+        header_right_auto = f"{subject_name} ({subject_code})"
+    else:
+        header_right_auto = subject_name or subject_code
 
     return {
         "student_name": clean_val(student.get("name", manifest.get("student_name", ""))),
-        "roll_no": primary_id,
+        "roll_no": raw_roll or primary_id,
         "enrollment_no": raw_enroll or primary_id,
         "student_id": primary_id,
-        "college": clean_val(student.get("college", manifest.get("college", ""))),
-        "department": clean_val(student.get("department", manifest.get("department", ""))),
-        "semester": clean_val(student.get("semester", manifest.get("semester", ""))),
-        "batch": clean_val(student.get("batch", manifest.get("batch", ""))),
-        "subject_code": clean_val(manifest.get("subject_code", "")),
-        "subject_name": clean_val(manifest.get("subject_name", "")),
-        "subject_slug": clean_val(manifest.get("subject_slug", "")),
+        "college": college,
+        "department": department,
+        "city": city,
+        "academic_year": academic_year,
+        "degree": degree,
+        "year": year,
+        "branch": branch,
+        "division": division,
+        "semester": semester,
+        "batch": batch,
+        "subject_code": subject_code,
+        "subject_name": subject_name,
+        "subject_slug": subject_slug,
+        "subject_abbr": subject_abbr,
         "practical_id": clean_val(manifest.get("practical_id", "")),
         "title": clean_val(manifest.get("title", "")),
         "date": clean_val(manifest.get("date", "")),
+        "header_left_auto": header_left_auto,
+        "header_right_auto": header_right_auto,
+        "footer_left_auto": footer_left_auto,
+        "footer_right_auto": footer_right_auto,
     }
 
 
 def render_figures(entries: list[dict[str, Any]], base_dir: Path, default_alt: str) -> list[str]:
-    """Validate image paths and render centered <figure> blocks."""
+    """Validate image paths and render <figure> blocks."""
     blocks: list[str] = []
     for entry in entries:
         img_path = resolve_path(entry["image"], base_dir)
@@ -153,6 +174,19 @@ def render_table(table: dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def format_code_heading(entry: dict[str, Any], src_path: Path, lang_counts: dict[str, int]) -> str:
+    if clean_val(entry.get("heading")):
+        return f"{clean_val(entry['heading']).rstrip(':')}:"
+    raw_lang = clean_val(entry.get("language", ""))
+    disp = LANG_DISPLAY.get(raw_lang.lower(), raw_lang.upper() if len(raw_lang) <= 4 else raw_lang.capitalize())
+    label = clean_val(entry.get("label")) or src_path.name
+    if disp and disp.lower() != "text":
+        if lang_counts.get(disp.lower(), 0) > 1 and label:
+            return f"{disp} ({label}):"
+        return f"{disp}:"
+    return f"{label}:" if label else "Code :"
+
+
 def build_html(
     manifest: dict[str, Any],
     personal: dict[str, Any],
@@ -164,7 +198,7 @@ def build_html(
     merged_layout = {**defaults, **layout}
 
     tokens = build_tokens(manifest, personal)
-    accent = str(merged_layout.get("accent_color", "#1a365d"))
+    accent = str(merged_layout.get("accent_color", "#1560bd"))
     code_style = str(merged_layout.get("code_style", "plain")).lower()
     is_boxed = code_style in {"light", "dark"}
     if code_style == "dark":
@@ -175,31 +209,47 @@ def build_html(
         code_bg, code_fg, code_border = "transparent", "#000000", "none"
 
     show_meta_grid = bool(merged_layout.get("show_meta_grid", False))
-    header_tpl = str(
-        merged_layout.get("header_template", "{subject_code} — {subject_name} | {practical_id}")
+
+    header_left = format_template(
+        str(merged_layout.get("header_left_template", merged_layout.get("header_template", "{header_left_auto}"))),
+        tokens,
+    ) or tokens["header_left_auto"]
+    header_right = format_template(
+        str(merged_layout.get("header_right_template", "{header_right_auto}")),
+        tokens,
     )
-    footer_tpl = str(merged_layout.get("footer_template", "{student_id} | {student_name}"))
-    header_text = format_template(header_tpl, tokens)
-    footer_text = format_template(footer_tpl, tokens)
+    footer_left = format_template(
+        str(merged_layout.get("footer_left_template", merged_layout.get("footer_template", "{footer_left_auto}"))),
+        tokens,
+    ) or (f"{tokens['student_id']} | {tokens['student_name']}".strip(" |"))
+    footer_right = format_template(
+        str(merged_layout.get("footer_right_template", "{footer_right_auto}")),
+        tokens,
+    )
 
     pattern = str(manifest.get("pattern", merged_layout.get("pdf_pattern", "standard"))).lower()
 
     source_entries = manifest.get("source_files", [])
-    multi_file = len(source_entries) > 1
+    lang_counts: dict[str, int] = {}
+    for entry in source_entries:
+        raw_lang = clean_val(entry.get("language", ""))
+        disp = LANG_DISPLAY.get(raw_lang.lower(), raw_lang)
+        if disp:
+            lang_counts[disp.lower()] = lang_counts.get(disp.lower(), 0) + 1
+
     source_blocks: list[str] = []
     for entry in source_entries:
         src_path = resolve_path(entry["path"], base_dir)
         if not src_path.is_file():
             raise FileNotFoundError(f"Source file not found: {src_path}")
-        label = entry.get("label") or src_path.name
         lang = entry.get("language", "text")
+        heading = format_code_heading(entry, src_path, lang_counts)
         raw_code = src_path.read_text(encoding="utf-8", errors="replace")
         escaped_code = html.escape(raw_code, quote=True)
         block_cls = "code-block boxed" if is_boxed else "code-block"
-        label_html = f'<div class="code-label">{html.escape(str(label))}</div>' if (is_boxed or multi_file) else ""
         source_blocks.append(
             f'<div class="{block_cls}">'
-            f"{label_html}"
+            f'<div class="code-heading">{html.escape(heading)}</div>'
             f'<pre><code class="language-{html.escape(str(lang))}">{escaped_code}</code></pre>'
             f"</div>"
         )
@@ -209,10 +259,10 @@ def build_html(
 
     sections: list[str] = []
     if pattern == "extended" and manifest.get("aim"):
-        sections.append(f"<section><h2>Aim :</h2><p>{html.escape(str(manifest['aim']))}</p></section>")
+        sections.append(f"<section><h2 class='accent-heading'>Aim :</h2><p>{html.escape(str(manifest['aim']))}</p></section>")
     if manifest.get("problem_statement"):
         sections.append(
-            f"<section><h2>Problem Statement :</h2><p>{html.escape(str(manifest['problem_statement']))}</p></section>"
+            f"<p class='problem-stmt'><span class='ps-label'>Problem Statement :</span> {html.escape(str(manifest['problem_statement']))}</p>"
         )
     if pattern == "extended" and manifest.get("theory"):
         sections.append(
@@ -230,7 +280,7 @@ def build_html(
         expr_items = "".join(f"<li><code>{html.escape(str(e))}</code></li>" for e in manifest["boolean_expressions"])
         sections.append(f"<section><h2>Boolean Expression :</h2><ul>{expr_items}</ul></section>")
     if source_blocks:
-        sections.append(f"<section><h2>Code :</h2>{''.join(source_blocks)}</section>")
+        sections.append(f"<section>{''.join(source_blocks)}</section>")
     if output_blocks:
         sections.append(f"<section><h2>Output :</h2>{''.join(output_blocks)}</section>")
     if pattern == "extended" and manifest.get("conclusion"):
@@ -240,11 +290,10 @@ def build_html(
 
     eyebrow = " | ".join(p for p in (tokens["college"], tokens["department"]) if p)
     header_cls = "doc-header" if show_meta_grid else "doc-header minimal"
-    title_line = (
-        f"Practical No : {tokens['practical_id']}"
-        if not tokens["title"]
-        else f"{tokens['practical_id']} : {tokens['title']}"
-    )
+    p_num = tokens["practical_id"]
+    if p_num.upper().startswith("P") and p_num[1:].isdigit():
+        p_num = str(int(p_num[1:]))
+    title_line = f"Practical No : {p_num}" if not show_meta_grid else f"{tokens['practical_id']} : {tokens['title']}".strip(" :")
 
     meta_block = ""
     if show_meta_grid:
@@ -271,8 +320,10 @@ def build_html(
   --code-border: {code_border};
 }}
 @page {{
-  @top-left {{ content: "{css_escape_string(header_text)}"; }}
-  @bottom-left {{ content: "{css_escape_string(footer_text)}"; }}
+  @top-left {{ content: "{css_escape_string(header_left)}"; }}
+  @top-right {{ content: "{css_escape_string(header_right)}"; }}
+  @bottom-left {{ content: "{css_escape_string(footer_left)}"; }}
+  @bottom-right {{ content: "{css_escape_string(footer_right)}"; }}
 }}
 """
 

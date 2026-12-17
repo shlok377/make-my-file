@@ -1,9 +1,15 @@
 student:
   name: "Jane Doe"
-  roll_no: "2024CS001"
+  roll_no: ""
   enrollment_no: "990001010001"
-  college: "Sample Institute of Engineering & Technology"
+  college: "Sample Institute of Technology"
   department: "Computer Engineering"
+  city: "Example City"
+  academic_year: "2026-27"
+  degree: "BTECH"
+  year: "II"
+  branch: "CO"
+  division: "I"
   semester: "4"
   batch: "A1"
 
@@ -12,9 +18,11 @@ defaults:
   code_style: "plain"              # plain | light | dark
   show_meta_grid: false            # false | true
   terminal_theme: "dark"           # dark | light
-  accent_color: "#1a365d"          # hex color for headings
-  font_family: "Liberation Sans, DejaVu Sans, sans-serif"
+  accent_color: "#1560bd"          # blue for title & Problem Statement label
+  font_family: "Liberation Sans, DejaVu Sans, Arial, sans-serif"
   mono_font: "Liberation Mono, DejaVu Sans Mono, monospace"
-  header_template: "{subject_code} — {subject_name} | {practical_id}"
-  footer_template: "{student_id} | {student_name}"
+  header_left_template: "{header_left_auto}"
+  header_right_template: "{header_right_auto}"
+  footer_left_template: "{footer_left_auto}"
+  footer_right_template: "{footer_right_auto}"
   export_naming: "{student_id}_{subject_slug}_{practical_id}"
