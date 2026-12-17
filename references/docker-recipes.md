@@ -49,12 +49,13 @@ For interactive CLI programs, feed scripted test inputs via stdin (`printf "10\n
 Mount the practical work dir as `/work`, `personal.yaml` as `/config/personal.yaml`, and `templates/report_base.css` as `/config/report_base.css`:
 
 ```bash
-# 1. Terminal card PNG
+# 1. Terminal card PNG (always use ~/<student_id> > <cmd>, never /work or docker paths)
 docker run --rm -v "$PWD:/work" -w /work do-my-practical-pdf:latest \
   python3 /opt/dmp/render_terminal.py \
   --input outputs/stdout.txt \
   --output outputs/term.png \
   --theme dark \
+  --prompt "~/<student_id> > python3 main.py" \
   --title "Execution Output"
 
 # 2. Render PDF + HTML audit file

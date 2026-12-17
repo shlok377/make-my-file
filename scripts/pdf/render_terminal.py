@@ -59,6 +59,7 @@ def render_terminal(
     output_path: Path,
     theme_name: str = "dark",
     title: str = "Terminal Output",
+    prompt: str = "",
     width: int = 1100,
     font_size: int = 15,
     max_lines: int = 120,
@@ -79,7 +80,8 @@ def render_terminal(
     max_cols = max(40, (width - 2 * pad_x) // char_w)
 
     lines = wrap_lines(raw_text.splitlines(), max_cols=max_cols, max_lines=max_lines)
-    height = bar_height + 2 * pad_y + len(lines) * line_h
+    prompt_lines = 1 if prompt.strip() else 0
+    height = bar_height + 2 * pad_y + (len(lines) + prompt_lines) * line_h
 
     img = Image.new("RGB", (width, height), color=theme["bg"])
     draw = ImageDraw.Draw(img)
@@ -95,6 +97,17 @@ def render_terminal(
     draw.text((82, 9), title, fill=theme["title"], font=font)
 
     y = bar_height + pad_y
+    if prompt_lines:
+        prompt_color = "#38bdf8" if theme_name == "dark" else "#0284c7"
+        if " > " in prompt:
+            prefix, cmd = prompt.split(" > ", 1)
+            prefix_str = f"{prefix} > "
+            draw.text((pad_x, y), prefix_str, fill=prompt_color, font=font)
+            draw.text((pad_x + len(prefix_str) * char_w, y), cmd, fill=theme["fg"], font=font)
+        else:
+            draw.text((pad_x, y), prompt, fill=prompt_color, font=font)
+        y += line_h
+
     for line in lines:
         draw.text((pad_x, y), line, fill=theme["fg"], font=font)
         y += line_h
@@ -110,6 +123,7 @@ def main() -> int:
     parser.add_argument("--output", required=True, help="Path to output PNG.")
     parser.add_argument("--theme", choices=["dark", "light"], default="dark")
     parser.add_argument("--title", default="Terminal Output")
+    parser.add_argument("--prompt", default="", help="Optional prompt line, e.g. '~/<student_id> > python3 main.py'")
     parser.add_argument("--width", type=int, default=1100)
     parser.add_argument("--font-size", type=int, default=15)
     parser.add_argument("--max-lines", type=int, default=120)
@@ -120,6 +134,7 @@ def main() -> int:
         output_path=Path(args.output),
         theme_name=args.theme,
         title=args.title,
+        prompt=args.prompt,
         width=args.width,
         font_size=args.font_size,
         max_lines=args.max_lines,

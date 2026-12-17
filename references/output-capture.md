@@ -27,13 +27,14 @@ Select the surface that matches what the practical actually produces. Never fabr
 **When**: CLI programs (C, C++, Python, Node, PHP, Java), compiler/test runs, SQL queries, or file-processing outputs.
 **How**:
 1. Redirect real container stdout/stderr to `outputs/stdout.txt`.
-2. Render `outputs/stdout.txt` into a clean terminal PNG via `scripts/pdf/render_terminal.py` using the student's `terminal_theme` (`dark` or `light`):
+2. Render `outputs/stdout.txt` into a clean terminal PNG via `scripts/pdf/render_terminal.py` using `--prompt "~/<student_id> > <command>"` (never show `/work` or `docker run` paths in the terminal image):
    ```bash
    docker run --rm -v "$PWD:/work" -w /work do-my-practical-pdf:latest \
      python3 /opt/dmp/render_terminal.py \
      --input outputs/stdout.txt \
      --output outputs/term.png \
      --theme dark \
+     --prompt "~/<student_id> > python3 main.py" \
      --title "<P_ID> Execution"
    ```
 
