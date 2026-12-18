@@ -34,8 +34,7 @@ Select the surface that matches what the practical actually produces. Never fabr
      --input outputs/stdout.txt \
      --output outputs/term.png \
      --theme dark \
-     --prompt "~/<enrollment_number> > python3 main.py" \
-     --title "<P_ID> Execution"
+     --prompt "~/<enrollment_number> > python3 main.py"
    ```
 
 ## Mandatory Vision Sanity Check

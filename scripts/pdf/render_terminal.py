@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a plain-text terminal output file into a crisp PNG terminal card."""
+"""Render a plain-text terminal output file into a minimal rectangular PNG."""
 
 from __future__ import annotations
 
@@ -10,17 +10,13 @@ from PIL import Image, ImageDraw, ImageFont
 THEMES = {
     "dark": {
         "bg": "#111827",
-        "bar": "#1f2937",
         "border": "#374151",
         "fg": "#f3f4f6",
-        "title": "#9ca3af",
     },
     "light": {
         "bg": "#f8fafc",
-        "bar": "#e2e8f0",
         "border": "#cbd5e1",
         "fg": "#0f172a",
-        "title": "#475569",
     },
 }
 
@@ -70,7 +66,6 @@ def render_terminal(
     raw_text = input_path.read_text(encoding="utf-8", errors="replace")
     pad_x = 22
     pad_y = 18
-    bar_height = 36
 
     probe = Image.new("RGB", (width, 100))
     probe_draw = ImageDraw.Draw(probe)
@@ -81,22 +76,12 @@ def render_terminal(
 
     lines = wrap_lines(raw_text.splitlines(), max_cols=max_cols, max_lines=max_lines)
     prompt_lines = 1 if prompt.strip() else 0
-    height = bar_height + 2 * pad_y + (len(lines) + prompt_lines) * line_h
+    height = 2 * pad_y + (len(lines) + prompt_lines) * line_h
 
     img = Image.new("RGB", (width, height), color=theme["bg"])
     draw = ImageDraw.Draw(img)
 
-    # Top bar + window controls
-    draw.rectangle([0, 0, width - 1, bar_height], fill=theme["bar"])
-    draw.line([0, bar_height, width - 1, bar_height], fill=theme["border"], width=1)
-    for idx, dot_color in enumerate(("#ef4444", "#f59e0b", "#10b981")):
-        cx = 18 + idx * 18
-        cy = bar_height // 2
-        draw.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=dot_color)
-
-    draw.text((82, 9), title, fill=theme["title"], font=font)
-
-    y = bar_height + pad_y
+    y = pad_y
     if prompt_lines:
         prompt_color = "#38bdf8" if theme_name == "dark" else "#0284c7"
         if " > " in prompt:
@@ -112,7 +97,7 @@ def render_terminal(
         draw.text((pad_x, y), line, fill=theme["fg"], font=font)
         y += line_h
 
-    draw.rectangle([0, 0, width - 1, height - 1], outline=theme["border"], width=2)
+    draw.rectangle([0, 0, width - 1, height - 1], outline=theme["border"], width=1)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(output_path, format="PNG")
 
@@ -122,7 +107,7 @@ def main() -> int:
     parser.add_argument("--input", required=True, help="Path to stdout/stderr text file.")
     parser.add_argument("--output", required=True, help="Path to output PNG.")
     parser.add_argument("--theme", choices=["dark", "light"], default="dark")
-    parser.add_argument("--title", default="Terminal Output")
+    parser.add_argument("--title", default="", help="Deprecated no-op kept for backward compatibility.")
     parser.add_argument("--prompt", default="", help="Optional prompt line, e.g. '~/<enrollment_number> > python3 main.py'")
     parser.add_argument("--width", type=int, default=1100)
     parser.add_argument("--font-size", type=int, default=15)
