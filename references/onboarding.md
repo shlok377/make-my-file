@@ -17,10 +17,10 @@ Prefer the harness's interactive question tool (`ask_question` in Antigravity, `
 Full Name (Full form, e.g. Jane Doe):
 Enrollment Number (Exact ID, e.g. 990001010001):
 Roll Number (Short form, leave blank if none):
-College Name (Short or Full as preferred in footer, e.g. SCET or Sample Institute of Technology):
+College Name (Short or Full as preferred in footer, e.g. SIT or Sample Institute of Technology):
 Department / Branch — Full (Full form for footer right, e.g. Computer Engineering):
 Department / Branch — Short (Short form for footer path, e.g. CO, CSE, IT):
-City (Full form, e.g. Surat):
+City (Full form, e.g. Example City):
 Academic Year (e.g. 2026-27):
 Degree (Short form, e.g. BTECH, BE, BCA):
 Year of Study (Short Roman numeral, e.g. I, II, III, IV):
