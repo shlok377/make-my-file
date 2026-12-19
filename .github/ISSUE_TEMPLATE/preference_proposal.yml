@@ -1,0 +1,19 @@
+name: Universal Preference Proposal
+description: Propose a new student-agnostic rule or default for universal_preferences.md.
+title: "[Universal Pref]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: rule
+    attributes:
+      label: Proposed Rule
+      description: Write the concise 1-line rule and which section it belongs in.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why should this apply to ALL students?
+      description: Explain why this belongs in universal_preferences.md instead of a personal/subject config.
+    validations:
+      required: true

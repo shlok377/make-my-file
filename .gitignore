@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.tmp
+*.swp
+.pytest_cache/
+skill-test/
