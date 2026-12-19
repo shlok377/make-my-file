@@ -16,8 +16,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check shell & Python syntax
+      - name: Check VERSION, shell & Python syntax
         run: |
+          test -f VERSION && grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' VERSION
           bash -n install.sh
           ./install.sh --help
           python3 -m py_compile scripts/package_export.py scripts/pdf/render_terminal.py scripts/pdf/render_pdf.py scripts/pdf/audit_pdf.py
