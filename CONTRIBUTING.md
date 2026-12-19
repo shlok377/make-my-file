@@ -15,4 +15,5 @@ Contributions are welcome! Because `main` is protected, **no one can push direct
 - **Never commit personal data:** Do not include personal enrollment numbers, college-specific headers/footers, local `vault/` files, or `pointer.yaml` / `personal.yaml` files.
 - **Respect `universal_preferences.md`:** Keep defaults student-agnostic, anti-creativity (no filler text, no comment spam, no unrequested UI animations), and preserve `templates/reference_placeholder.pdf` as the locked fallback format.
 - **Keep host machines clean:** Any new runtime or capture recipe must run inside ephemeral `docker run --rm` containers.
+- **Version bumps:** Bump `VERSION` (semver `MAJOR.MINOR.PATCH`) in PRs that change skill instructions, scripts, or templates.
 - **License:** By contributing, you agree that your contributions will be licensed under the **GNU General Public License v3.0 (GPL-3.0)** (see [LICENSE](LICENSE)).

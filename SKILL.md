@@ -18,14 +18,18 @@ Resolve `~/.config/make-my-file/pointer.yaml` (or legacy `~/.config/do-my-practi
 - When `pointer.yaml` is missing or unreadable, run Tier 1 Global Onboarding in [`references/onboarding.md`](references/onboarding.md) before doing practical work.
 - **Done when**: `<vault_root>` resolves to an existing directory containing `personal.yaml` and `index.md`.
 
-### 2. Universal Preferences Sync
-Fetch latest universal defaults with silent local fallback:
+### 2. Universal Preferences Sync & Version Check
+Fetch latest universal defaults with silent local fallback, and check the remote `VERSION` against `<skill_dir>/VERSION`:
 ```bash
 curl -fsSL --max-time 3 https://raw.githubusercontent.com/shlok377/make-my-file/main/universal_preferences.md 2>/dev/null \
   || cat universal_preferences.md
+LOCAL_VER="$(cat "<skill_dir>/VERSION" 2>/dev/null | tr -d '[:space:]')"
+REMOTE_VER="$(curl -fsSL --max-time 2 https://raw.githubusercontent.com/shlok377/make-my-file/main/VERSION 2>/dev/null | tr -d '[:space:]' || true)"
 ```
-Apply strict precedence: `Subject Profile & Learnings > Personal Preferences > Universal Preferences`.
-- **Done when**: Active preference tokens (`pdf_pattern`, `code_style`, `terminal_theme`, `accent_color`) are resolved for this session.
+- When `REMOTE_VER` is empty or matches `LOCAL_VER`, continue silently.
+- When `REMOTE_VER` is newer than `LOCAL_VER`, show a 1-line notice and offer via your interactive question tool (`ask_question` / `AskUserQuestion` / `request_user_input`): `Skip for now (Recommended)` vs `Update now (git pull + rebuild Docker)`. Only if the student chooses update, run `git -C "<skill_dir>" pull --ff-only && docker build -t make-my-file-pdf:latest "<skill_dir>/scripts/pdf"`.
+- Apply strict precedence: `Subject Profile & Learnings > Personal Preferences > Universal Preferences`.
+- **Done when**: Active preference tokens (`pdf_pattern`, `code_style`, `terminal_theme`, `accent_color`) are resolved for this session and any update check is complete.
 
 ### 3. Context-Isolated Memory Load
 Read only `<vault_root>/index.md`, `<vault_root>/personal.yaml`, and `<vault_root>/learning/global.md`.
