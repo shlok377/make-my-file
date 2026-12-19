@@ -55,8 +55,7 @@ docker run --rm -v "$PWD:/work" -w /work make-my-file-pdf:latest \
   --input outputs/stdout.txt \
   --output outputs/term.png \
   --theme dark \
-  --prompt "~/<enrollment_number> > python3 main.py" \
-  --title "Execution Output"
+  --prompt "~/<enrollment_number> > python3 main.py"
 
 # 2. Render PDF + HTML audit file
 docker run --rm \
